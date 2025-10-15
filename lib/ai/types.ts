@@ -177,5 +177,6 @@ export interface AIProcessState {
   error?: string;
   retryCount?: number;
   lastProcessed?: Date;
+  startTime?: Date;
 }
 

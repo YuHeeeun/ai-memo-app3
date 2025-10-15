@@ -26,17 +26,17 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
                 rehypePlugins={[rehypeRaw]}
                 components={{
                     // 코드 블록 렌더링
-                    code({ node, inline, className, children, ...props }) {
+                    code({ node, className, children, ...props }) {
                         const match = /language-(\w+)/.exec(className || '')
                         const language = match ? match[1] : ''
-                        
-                        return !inline && language ? (
+                        const isInline = !node?.tagName || node.tagName !== 'pre'
+
+                        return !isInline && language ? (
                             <SyntaxHighlighter
                                 style={oneDark}
                                 language={language}
                                 PreTag="div"
                                 className="rounded-md"
-                                {...props}
                             >
                                 {String(children).replace(/\n$/, '')}
                             </SyntaxHighlighter>

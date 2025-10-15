@@ -21,7 +21,15 @@ export async function POST(request: NextRequest) {
     }
 
     const client = getGeminiClient();
-    const result = await client.generateTextWithResponse(prompt, options as GenerateTextOptions);
+    const startTime = Date.now();
+    const text = await client.generateText(prompt, options as GenerateTextOptions);
+    const latencyMs = Date.now() - startTime;
+
+    const result = {
+      success: true,
+      text,
+      latencyMs
+    };
 
     return NextResponse.json(result);
   } catch (error) {

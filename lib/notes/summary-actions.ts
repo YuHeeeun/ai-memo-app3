@@ -3,6 +3,8 @@
 // 요약 생성, 재생성, 삭제 등의 서버 액션을 제공
 // 관련 파일: lib/ai/summarization.ts, lib/notes/summary-queries.ts
 
+'use server'
+
 import { revalidatePath } from 'next/cache'
 import { generateNoteSummary, validateSummaryQuality } from '@/lib/ai/summarization'
 import { 
@@ -41,23 +43,23 @@ export async function generateSummaryAction(noteId: string): Promise<{
     })
 
     // 요약 품질 검증
-    const quality = validateSummaryQuality(result.summary, note.content)
+    const quality = validateSummaryQuality(result, note.content)
     if (!quality.isValid) {
       console.warn('Summary quality issues:', quality.issues)
     }
 
     // 기존 요약이 있는지 확인
     const existingSummary = await getSummaryByNoteId(noteId)
-    
+
     if (existingSummary) {
       // 기존 요약 업데이트
-      await updateSummary(noteId, result.summary, result.model)
+      await updateSummary(noteId, result, undefined)
     } else {
       // 새 요약 생성
       await createSummary({
         noteId,
-        content: result.summary,
-        model: result.model
+        content: result,
+        model: undefined
       })
     }
 
@@ -65,9 +67,9 @@ export async function generateSummaryAction(noteId: string): Promise<{
     revalidatePath('/notes')
     revalidatePath(`/notes/${noteId}`)
 
-    return { 
-      success: true, 
-      summary: result.summary 
+    return {
+      success: true,
+      summary: result
     }
   } catch (error) {
     console.error('Summary generation failed:', error)
@@ -94,23 +96,22 @@ export async function regenerateSummaryAction(noteId: string): Promise<{
     }
 
     // 요약 재생성
-    const result = await generateNoteSummary(note.content, {
+    const result = await generateNoteSummary(note.content!, {
       style: 'bullet',
       maxLength: 300,
-      language: 'ko',
-      temperature: 0.7 // 재생성을 위해 약간 높은 온도 사용
+      language: 'ko'
     })
 
     // 요약 업데이트
-    await updateSummary(noteId, result.summary, result.model)
+    await updateSummary(noteId, result, undefined)
 
     // 페이지 재검증
     revalidatePath('/notes')
     revalidatePath(`/notes/${noteId}`)
 
-    return { 
-      success: true, 
-      summary: result.summary 
+    return {
+      success: true,
+      summary: result
     }
   } catch (error) {
     console.error('Summary regeneration failed:', error)
@@ -164,14 +165,14 @@ export async function generateSummaryAsync(noteId: string, content: string): Pro
 
     // 요약 저장
     const existingSummary = await getSummaryByNoteId(noteId)
-    
+
     if (existingSummary) {
-      await updateSummary(noteId, result.summary, result.model)
+      await updateSummary(noteId, result, undefined)
     } else {
       await createSummary({
         noteId,
-        content: result.summary,
-        model: result.model
+        content: result,
+        model: undefined
       })
     }
 

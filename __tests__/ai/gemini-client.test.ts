@@ -6,6 +6,12 @@
 
 import { describe, test, expect, beforeEach, afterEach, jest } from '@jest/globals';
 
+// Import modules to test
+import { getGeminiConfig } from '../../lib/ai/config';
+import { estimateTokens, validateTokenLimit, calculateTokenUsage, preprocessText, postprocessText, createPromptTemplate, RateLimiter, CostTracker } from '../../lib/ai/utils';
+import { GeminiError } from '../../lib/ai/errors';
+import { GeminiConfig } from '../../lib/ai/types';
+
 // 환경변수 모킹
 const mockEnv = {
   GEMINI_API_KEY: 'test-api-key-12345678901234567890',
@@ -76,38 +82,30 @@ describe('GeminiClient 기본 기능', () => {
     delete process.env.GEMINI_API_KEY;
     
     // 설정 검증 함수를 직접 테스트
-    const { getGeminiConfig } = require('../../lib/ai/config');
     expect(() => getGeminiConfig()).toThrow('GEMINI_API_KEY is required');
   });
 
   test('잘못된 API 키 형식이면 에러가 발생해야 함', () => {
     process.env.GEMINI_API_KEY = 'short';
     
-    const { getGeminiConfig } = require('../../lib/ai/config');
     expect(() => getGeminiConfig()).toThrow('GEMINI_API_KEY appears to be invalid');
   });
 });
 
 describe('AI 유틸리티 함수', () => {
   test('토큰 수 추정이 올바르게 작동해야 함', () => {
-    const { estimateTokens } = require('../../lib/ai/utils');
-    
     expect(estimateTokens('Hello world')).toBe(3); // 11자 / 4 ≈ 3
     expect(estimateTokens('')).toBe(0);
     expect(estimateTokens('a'.repeat(100))).toBe(25); // 100자 / 4 = 25
   });
 
   test('토큰 제한 검증이 올바르게 작동해야 함', () => {
-    const { validateTokenLimit } = require('../../lib/ai/utils');
-    
     expect(validateTokenLimit(1000, 8192)).toBe(true);
     expect(validateTokenLimit(7000, 8192)).toBe(false);
     expect(validateTokenLimit(1000)).toBe(true); // 기본값 사용
   });
 
   test('토큰 사용량 계산이 올바르게 작동해야 함', () => {
-    const { calculateTokenUsage } = require('../../lib/ai/utils');
-    
     const usage = calculateTokenUsage('Hello', 'World');
     expect(usage.inputTokens).toBe(2); // 5자 / 4 ≈ 2 (올림)
     expect(usage.outputTokens).toBe(2); // 5자 / 4 ≈ 2 (올림)
@@ -116,8 +114,6 @@ describe('AI 유틸리티 함수', () => {
   });
 
   test('텍스트 전처리가 올바르게 작동해야 함', () => {
-    const { preprocessText } = require('../../lib/ai/utils');
-    
     const input = '  Hello   world  \n\n  Test  ';
     const result = preprocessText(input);
     expect(result).toBe('Hello world Test'); // 실제 구현에 맞게 수정

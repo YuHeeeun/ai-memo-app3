@@ -103,7 +103,7 @@ export async function editSummary(noteId: string, content: string) {
     console.error('요약 편집 실패:', error)
     
     if (error instanceof z.ZodError) {
-      throw new Error(`입력 데이터 검증 실패: ${error.errors.map(e => e.message).join(', ')}`)
+      throw new Error(`입력 데이터 검증 실패: ${error.issues.map(e => e.message).join(', ')}`)
     }
     
     if (error instanceof Error) {
@@ -190,7 +190,7 @@ export async function editTags(noteId: string, tags: string[]) {
     console.error('태그 편집 실패:', error)
     
     if (error instanceof z.ZodError) {
-      throw new Error(`입력 데이터 검증 실패: ${error.errors.map(e => e.message).join(', ')}`)
+      throw new Error(`입력 데이터 검증 실패: ${error.issues.map(e => e.message).join(', ')}`)
     }
     
     if (error instanceof Error) {
@@ -223,18 +223,16 @@ export async function getEditHistory(noteId: string, type?: 'summary' | 'tags') 
     }
 
     // 편집 이력 조회
-    let query = db
+    const baseCondition = eq(editHistory.noteId, noteId)
+    const whereCondition = type
+      ? and(baseCondition, eq(editHistory.type, type))
+      : baseCondition
+
+    const query = db
       .select()
       .from(editHistory)
-      .where(eq(editHistory.noteId, noteId))
+      .where(whereCondition)
       .orderBy(editHistory.createdAt)
-
-    if (type) {
-      query = query.where(and(
-        eq(editHistory.noteId, noteId),
-        eq(editHistory.type, type)
-      ))
-    }
 
     return await query
   } catch (error) {

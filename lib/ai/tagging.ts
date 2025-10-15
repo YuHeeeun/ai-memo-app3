@@ -73,34 +73,42 @@ export function categorizeTags(tags: string[]): {
     other: [] as string[]
   };
 
+  // 각 카테고리의 키워드 정의
+  const categoryKeywords = {
+    general: ['일반', '기본', '기타', '그냥', '별거', '아무것'],
+    topic: ['프로젝트', '작업', '업무', '공부', '학습', '연구', '개발', '디자인', '마케팅', '비즈니스'],
+    emotion: ['행복', '슬픔', '기쁨', '화남', '짜증', '만족', '불만', '걱정', '걱정', '불안'],
+    priority: ['중요', '긴급', '급함', '빨리', 'ASAP', '지금', '오늘', '내일', '이번주']
+  };
+
   tags.forEach(tag => {
     const lowerTag = tag.toLowerCase();
     let categorized = false;
-    
+
     // 일반 카테고리 체크
-    if (TAG_CATEGORIES.general.some(cat => lowerTag.includes(cat))) {
+    if (categoryKeywords.general.some(keyword => lowerTag.includes(keyword))) {
       categories.general.push(tag);
       categorized = true;
     }
-    
+
     // 토픽 카테고리 체크
-    if (TAG_CATEGORIES.topic.some(cat => lowerTag.includes(cat))) {
+    if (categoryKeywords.topic.some(keyword => lowerTag.includes(keyword))) {
       categories.topic.push(tag);
       categorized = true;
     }
-    
+
     // 감정 카테고리 체크
-    if (TAG_CATEGORIES.emotion.some(cat => lowerTag.includes(cat))) {
+    if (categoryKeywords.emotion.some(keyword => lowerTag.includes(keyword))) {
       categories.emotion.push(tag);
       categorized = true;
     }
-    
+
     // 우선순위 카테고리 체크
-    if (TAG_CATEGORIES.priority.some(cat => lowerTag.includes(cat))) {
+    if (categoryKeywords.priority.some(keyword => lowerTag.includes(keyword))) {
       categories.priority.push(tag);
       categorized = true;
     }
-    
+
     // 분류되지 않은 태그는 기타로
     if (!categorized) {
       categories.other.push(tag);

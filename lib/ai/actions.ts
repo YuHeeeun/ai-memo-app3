@@ -147,6 +147,10 @@ export async function regenerateSummaryAction(noteId: string) {
       throw new Error('노트를 찾을 수 없습니다');
     }
 
+    if (!note[0].content) {
+      throw new Error('노트 내용이 없습니다');
+    }
+
     // 새 요약 생성
     const summaryContent = await generateNoteSummary(note[0].content);
 
@@ -194,6 +198,10 @@ export async function regenerateTagsAction(noteId: string) {
 
     if (note.length === 0) {
       throw new Error('노트를 찾을 수 없습니다');
+    }
+
+    if (!note[0].content) {
+      throw new Error('노트 내용이 없습니다');
     }
 
     // 기존 태그 삭제

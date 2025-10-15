@@ -18,3 +18,28 @@ export const summaries = pgTable('summaries', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow()
 });
+
+// 타입 정의
+export type Summary = {
+  id: string;
+  noteId: string;
+  content: string;
+  model: string;
+  isManualEdit: boolean | null;
+  lastEditedBy: string | null;
+  lastEditedAt: Date | null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+};
+
+export type NewSummary = {
+  id?: string;
+  noteId: string;
+  content: string;
+  model?: string;
+  isManualEdit?: boolean;
+  lastEditedBy?: string;
+  lastEditedAt?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+};

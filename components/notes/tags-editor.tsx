@@ -30,18 +30,18 @@ export function TagsEditor({
   onCancel,
   onSuccess
 }: TagsEditorProps) {
-  const [editTags, setEditTags] = useState<string[]>(tags)
+  const [editTagsValue, setEditTagsValue] = useState<string[]>(tags)
   const [newTag, setNewTag] = useState('')
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    setEditTags(tags)
+    setEditTagsValue(tags)
   }, [tags])
 
   const handleSave = async () => {
     try {
       setIsSaving(true)
-      await editTags(noteId, editTags)
+      await editTags(noteId, editTagsValue)
       toast.success('태그가 저장되었습니다')
       onSuccess()
     } catch (error) {
@@ -53,21 +53,21 @@ export function TagsEditor({
   }
 
   const handleCancel = () => {
-    setEditTags(tags)
+    setEditTagsValue(tags)
     setNewTag('')
     onCancel()
   }
 
   const addTag = () => {
     const trimmedTag = newTag.trim()
-    if (trimmedTag && !editTags.includes(trimmedTag) && editTags.length < 10) {
-      setEditTags([...editTags, trimmedTag])
+    if (trimmedTag && !editTagsValue.includes(trimmedTag) && editTagsValue.length < 10) {
+      setEditTagsValue([...editTagsValue, trimmedTag])
       setNewTag('')
     }
   }
 
   const removeTag = (tagToRemove: string) => {
-    setEditTags(editTags.filter(tag => tag !== tagToRemove))
+    setEditTagsValue(editTagsValue.filter(tag => tag !== tagToRemove))
   }
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -149,21 +149,21 @@ export function TagsEditor({
             onKeyPress={handleKeyPress}
             placeholder="새 태그 입력"
             className="flex-1"
-            disabled={isSaving || editTags.length >= 10}
+            disabled={isSaving || editTagsValue.length >= 10}
             maxLength={50}
           />
           <Button
             variant="outline"
             size="sm"
             onClick={addTag}
-            disabled={!newTag.trim() || editTags.includes(newTag.trim()) || editTags.length >= 10 || isSaving}
+            disabled={!newTag.trim() || editTagsValue.includes(newTag.trim()) || editTagsValue.length >= 10 || isSaving}
           >
             <Plus className="w-4 h-4" />
           </Button>
         </div>
         
         <div className="flex flex-wrap gap-2 min-h-[40px] p-3 border rounded-md bg-gray-50">
-          {editTags.map((tag, index) => (
+          {editTagsValue.map((tag, index) => (
             <Badge
               key={index}
               variant="secondary"
@@ -174,7 +174,7 @@ export function TagsEditor({
               <X className="w-3 h-3 ml-1" />
             </Badge>
           ))}
-          {editTags.length === 0 && (
+          {editTagsValue.length === 0 && (
             <span className="text-gray-500 text-sm">태그를 추가해보세요</span>
           )}
         </div>

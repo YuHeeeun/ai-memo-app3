@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { db } from '@/lib/db/connection'
 import { notes, type Note } from '@/lib/db/schema'
 import { summaries } from '@/lib/db/schema'
-import { eq, desc, asc, count, or, ilike, sql, leftJoin } from 'drizzle-orm'
+import { eq, desc, asc, count, or, ilike, sql } from 'drizzle-orm'
 
 export async function getUserNotes() {
     const supabase = await createClient()

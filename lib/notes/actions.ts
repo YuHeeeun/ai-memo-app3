@@ -63,7 +63,7 @@ export async function createNote(formData: FormData) {
         
         // 더 구체적인 에러 메시지 제공
         if (error instanceof z.ZodError) {
-            const errorMessages = error.errors.map(e => e.message).join(', ')
+            const errorMessages = error.issues.map(e => e.message).join(', ')
             throw new Error(`입력 데이터 검증 실패: ${errorMessages}`)
         }
         

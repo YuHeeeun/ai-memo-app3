@@ -5,7 +5,7 @@
 
 import { db } from '@/lib/db'
 import { summaries, notes } from '@/lib/db/schema'
-import { eq, and, desc, isNull } from 'drizzle-orm'
+import { eq, and, desc, isNull, isNotNull } from 'drizzle-orm'
 import { NewSummary, Summary } from '@/lib/db/schema/summaries'
 
 /**
@@ -80,6 +80,9 @@ export async function getSummariesByUserId(
       noteId: summaries.noteId,
       content: summaries.content,
       model: summaries.model,
+      isManualEdit: summaries.isManualEdit,
+      lastEditedBy: summaries.lastEditedBy,
+      lastEditedAt: summaries.lastEditedAt,
       createdAt: summaries.createdAt,
       updatedAt: summaries.updatedAt,
       noteTitle: notes.title
@@ -112,13 +115,14 @@ export async function getNotesWithoutSummary(
     .where(
       and(
         eq(notes.userId, userId),
-        isNull(summaries.id)
+        isNull(summaries.id),
+        isNotNull(notes.content) // content가 null이 아닌 경우만
       )
     )
     .orderBy(desc(notes.updatedAt))
     .limit(limit)
 
-  return result
+  return result as Array<{ id: string; title: string; content: string; createdAt: Date }>
 }
 
 /**
@@ -143,7 +147,7 @@ export async function getSummaryStats(userId: string): Promise<{
   const totalSummaries = summariesWithNotes.length
   
   const recentSummaries = summariesWithNotes.filter(
-    s => s.createdAt > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    s => s.createdAt && s.createdAt > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   ).length
 
   const averageLength = summariesWithNotes.length > 0 

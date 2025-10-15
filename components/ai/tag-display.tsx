@@ -13,6 +13,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { useTagsGeneration } from '@/lib/ai/hooks';
+import { TagsEditor } from '@/components/notes/tags-editor';
+import { useNoteEditing } from '@/lib/notes/edit-hooks';
 
 interface TagDisplayProps {
   noteId: string;
@@ -40,6 +42,14 @@ export function TagDisplay({
     regenerateTags,
     loadTags
   } = useTagsGeneration(noteId);
+
+  const {
+    isTagsEditing,
+    startTagsEditing,
+    cancelTagsEditing,
+    finishTagsEditing,
+    isAnyEditing
+  } = useNoteEditing(noteId);
 
   const currentTags = tags.length > 0 ? tags : initialTags;
   const isProcessing = isLoading || isRegenerating;
@@ -70,6 +80,11 @@ export function TagDisplay({
     onTagClick?.(tag);
   };
 
+  const handleTagsSuccess = () => {
+    finishTagsEditing();
+    onTagsChange?.(currentTags);
+  };
+
   if (isProcessing) {
     return <TagsLoadingSkeleton />;
   }
@@ -84,18 +99,23 @@ export function TagDisplay({
 
   return (
     <Card className={className}>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-medium flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            AI 태그
-          </CardTitle>
-          {showRegenerate && (
+      <CardContent className="pt-6">
+        <TagsEditor
+          tags={currentTags}
+          noteId={noteId}
+          isEditing={isTagsEditing}
+          onEdit={startTagsEditing}
+          onCancel={cancelTagsEditing}
+          onSuccess={handleTagsSuccess}
+        />
+        
+        {!isTagsEditing && showRegenerate && (
+          <div className="mt-4 pt-4 border-t border-gray-200">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleRegenerate}
-              disabled={isRegenerating}
+              disabled={isRegenerating || isAnyEditing}
               className="text-gray-600 hover:text-gray-800"
             >
               {isRegenerating ? (
@@ -103,25 +123,10 @@ export function TagDisplay({
               ) : (
                 <RefreshCw className="w-4 h-4" />
               )}
-              <span className="ml-1">재생성</span>
+              <span className="ml-1">AI 재생성</span>
             </Button>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-wrap gap-2">
-          {currentTags.map((tag, index) => (
-            <Badge
-              key={index}
-              variant="secondary"
-              className="cursor-pointer hover:bg-blue-100 hover:text-blue-800 transition-colors"
-              onClick={() => handleTagClick(tag)}
-            >
-              <TagIcon className="w-3 h-3 mr-1" />
-              {tag}
-            </Badge>
-          ))}
-        </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

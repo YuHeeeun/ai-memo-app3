@@ -54,7 +54,8 @@ export async function createNote(formData: FormData) {
             generateSummaryAsync(newNote.id, newNote.content)
         }
 
-        // 캐시 무효화
+        // 캐시 무효화 (메인 페이지와 노트 목록 페이지 모두)
+        revalidatePath('/')
         revalidatePath('/notes')
         console.log('캐시 무효화 완료')
     } catch (error) {
@@ -62,19 +63,31 @@ export async function createNote(formData: FormData) {
         
         // 더 구체적인 에러 메시지 제공
         if (error instanceof z.ZodError) {
-            throw new Error(`입력 데이터 검증 실패: ${error.errors.map(e => e.message).join(', ')}`)
+            const errorMessages = error.errors.map(e => e.message).join(', ')
+            throw new Error(`입력 데이터 검증 실패: ${errorMessages}`)
         }
         
         if (error instanceof Error) {
-            throw new Error(`노트 저장 실패: ${error.message}`)
+            // 데이터베이스 연결 오류
+            if (error.message.includes('connection') || error.message.includes('timeout')) {
+                throw new Error('데이터베이스 연결에 실패했습니다. 잠시 후 다시 시도해주세요.')
+            }
+            // 권한 오류
+            if (error.message.includes('permission') || error.message.includes('unauthorized')) {
+                throw new Error('권한이 없습니다. 로그인 상태를 확인해주세요.')
+            }
+            // 기타 오류
+            throw new Error(`노트 저장에 실패했습니다: ${error.message}`)
         }
         
-        throw new Error('노트 저장에 실패했습니다. 다시 시도해주세요.')
+        throw new Error('예상치 못한 오류가 발생했습니다. 다시 시도해주세요.')
     }
 
-    // 성공 시 노트 목록 페이지로 리다이렉트
-    console.log('노트 목록 페이지로 리다이렉트')
-    redirect('/notes')
+    // 성공 시 메인 페이지로 리다이렉트 (새로 생성된 노트가 목록에 표시됨)
+    console.log('메인 페이지로 리다이렉트')
+    
+    // URL에 성공 파라미터를 추가하여 토스트 메시지 표시
+    redirect('/?created=true')
 }
 
 // 노트 업데이트 스키마

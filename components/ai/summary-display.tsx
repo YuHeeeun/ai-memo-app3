@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSummaryGeneration } from '@/lib/ai/hooks';
+import { SummaryEditor } from '@/components/notes/summary-editor';
+import { useNoteEditing } from '@/lib/notes/edit-hooks';
 
 interface SummaryDisplayProps {
   noteId: string;
@@ -38,6 +40,14 @@ export function SummaryDisplay({
     loadSummary
   } = useSummaryGeneration(noteId);
 
+  const {
+    isSummaryEditing,
+    startSummaryEditing,
+    cancelSummaryEditing,
+    finishSummaryEditing,
+    isAnyEditing
+  } = useNoteEditing(noteId);
+
   const currentSummary = summary || initialSummary;
   const isProcessing = isLoading || isRegenerating;
 
@@ -63,6 +73,11 @@ export function SummaryDisplay({
     }
   };
 
+  const handleSummarySuccess = () => {
+    finishSummaryEditing();
+    onSummaryChange?.(currentSummary);
+  };
+
   if (isProcessing) {
     return <SummaryLoadingSkeleton />;
   }
@@ -77,18 +92,23 @@ export function SummaryDisplay({
 
   return (
     <Card className={className}>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-medium flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            AI 요약
-          </CardTitle>
-          {showRegenerate && (
+      <CardContent className="pt-6">
+        <SummaryEditor
+          summary={currentSummary}
+          noteId={noteId}
+          isEditing={isSummaryEditing}
+          onEdit={startSummaryEditing}
+          onCancel={cancelSummaryEditing}
+          onSuccess={handleSummarySuccess}
+        />
+        
+        {!isSummaryEditing && showRegenerate && (
+          <div className="mt-4 pt-4 border-t border-gray-200">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleRegenerate}
-              disabled={isRegenerating}
+              disabled={isRegenerating || isAnyEditing}
               className="text-gray-600 hover:text-gray-800"
             >
               {isRegenerating ? (
@@ -96,21 +116,10 @@ export function SummaryDisplay({
               ) : (
                 <RefreshCw className="w-4 h-4" />
               )}
-              <span className="ml-1">재생성</span>
+              <span className="ml-1">AI 재생성</span>
             </Button>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="prose prose-sm max-w-none">
-          <ul className="list-disc list-inside space-y-2 text-gray-700">
-            {currentSummary.split('\n').map((point, index) => (
-              <li key={index} className="leading-relaxed">
-                {point.trim()}
-              </li>
-            ))}
-          </ul>
-        </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

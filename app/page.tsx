@@ -210,8 +210,15 @@ export default async function HomePage() {
                                     잠시 후 다시 시도해주세요. 문제가 지속되면 새로고침해보세요.
                                 </p>
                                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                    <Button 
+                                        size="lg" 
+                                        className="w-full sm:w-auto"
+                                        onClick={() => window.location.reload()}
+                                    >
+                                        새로고침
+                                    </Button>
                                     <Link href="/notes/new">
-                                        <Button size="lg" className="w-full sm:w-auto">
+                                        <Button variant="outline" size="lg" className="w-full sm:w-auto">
                                             <PenTool className="w-4 h-4 mr-2" />
                                             새 메모 작성
                                         </Button>

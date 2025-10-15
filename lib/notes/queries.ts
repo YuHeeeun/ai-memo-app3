@@ -115,11 +115,10 @@ export async function getUserNotesPaginated({
                     content: notes.content,
                     createdAt: notes.createdAt,
                     updatedAt: notes.updatedAt,
-                    summary: summaries.content,
-                    hasSummary: sql<boolean>`${summaries.id} IS NOT NULL`
+                    summary: sql<string | null>`NULL`,
+                    hasSummary: sql<boolean>`false`
                 })
                 .from(notes)
-                .leftJoin(summaries, eq(notes.id, summaries.noteId))
                 .where(eq(notes.userId, user.id))
                 .orderBy(resolveOrderBy(sort))
                 .limit(safeLimit)
@@ -195,11 +194,10 @@ export async function searchUserNotes({
                     content: notes.content,
                     createdAt: notes.createdAt,
                     updatedAt: notes.updatedAt,
-                    summary: summaries.content,
-                    hasSummary: sql<boolean>`${summaries.id} IS NOT NULL`
+                    summary: sql<string | null>`NULL`,
+                    hasSummary: sql<boolean>`false`
                 })
                 .from(notes)
-                .leftJoin(summaries, eq(notes.id, summaries.noteId))
                 .where(sql`${eq(notes.userId, user.id)} AND ${searchCondition}`)
                 .orderBy(...orderBy)
                 .limit(safeLimit)

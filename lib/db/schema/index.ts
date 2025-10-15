@@ -5,3 +5,5 @@
 
 export * from './notes'
 export * from './summaries'
+export * from './note-tags'
+export * from './edit-history'

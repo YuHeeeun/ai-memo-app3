@@ -1,15 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  experimental: {
-    turbo: {
-      rules: {
-        '*.node': {
-          loaders: ['ignore-loader'],
-        },
-      },
-    },
-  },
+  serverExternalPackages: ['postgres'],
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {
@@ -18,6 +10,9 @@ const nextConfig: NextConfig = {
         net: false,
         tls: false,
         perf_hooks: false,
+        os: false,
+        crypto: false,
+        stream: false,
       };
     }
     return config;
